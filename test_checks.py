@@ -23,3 +23,11 @@ class Tests(unittest.TestCase):
             path = Path(tmp) / "input.txt"
             path.write_text('{"":0,"":1,"":2}', encoding="utf8")
             self.assertEqual(len(list(check(path))), 2)
+
+    def test_escaped_path(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.txt"
+            path.write_text('{"a/b~":{"id":1,"id":2}}', encoding="utf8")
+            findings = list(check(path))
+            self.assertEqual(len(findings), 1)
+            self.assertIn("/a~1b~0/id", findings[0])
